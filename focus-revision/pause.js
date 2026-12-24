@@ -1,0 +1,1 @@
+async function dit() { const { etat } = await chrome.storage.local.get('etat'), r = document.querySelector('#r'); r.textContent = etat && etat.phase === 'travail' ? `Encore ${Math.max(1, Math.ceil((etat.fin - Date.now()) / 60000))} min de ${etat.matiere || 'révision'}.` : 'La séance est finie. Tu peux rouvrir ton site.'; } dit(); setInterval(dit, 5000);
