@@ -3,6 +3,7 @@ const jour = (d = Date.now()) => new Date(d - new Date(d).getTimezoneOffset() * 
 let file = Promise.resolve(); const suite = f => (file = file.then(f, f));
 /* Compte le temps depuis le dernier signe, avec un maximum de 60 s : un ordinateur en veille n'ajoute rien. */
 async function compte() {
+  if ((await chrome.storage.local.get({ actif: true })).actif === false) return chrome.storage.session.remove('vu');
   const { vu } = await chrome.storage.session.get('vu'), n = Date.now(); let site = null;
   const w = await chrome.windows.getLastFocused().catch(() => null), repos = await chrome.idle.queryState(120);
   if (w && w.focused) { const [t] = await chrome.tabs.query({ active: true, windowId: w.id }); if (t && (repos === 'active' || t.audible)) site = nomSite(t); }
