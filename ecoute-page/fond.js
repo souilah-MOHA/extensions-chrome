@@ -1,0 +1,8 @@
+importScripts('texte.js');
+const S = chrome.storage.session, lit = async () => ({ phrases: [], i: 0, etat: 'arret', titre: '', langue: 'fr', serie: 0, ...(await S.get()) }), opt = async () => ({ vitesse: 1, voix: '', ...(await chrome.storage.local.get()) });
+async function parle(i) {
+  const c = await lit(), o = await opt(), serie = c.serie + 1; chrome.tts.stop(); i = Math.max(0, Math.min(i, c.phrases.length - 1)); await S.set({ i, serie, etat: 'lecture' }); if (!c.phrases.length) return S.set({ etat: 'arret' });
+  c.phrases.slice(i).forEach((p, k) => chrome.tts.speak(p, { enqueue: k > 0, rate: o.vitesse, ...(o.voix ? { voiceName: o.voix } : { lang: c.langue }), onEvent: async e => { const a = await lit(); if (a.serie !== serie) return; if (e.type === 'start') S.set({ i: i + k }); if (e.type === 'end' && i + k === c.phrases.length - 1) S.set({ etat: 'arret', i: 0 }); if (e.type === 'error') S.set({ etat: 'erreur' }); } }));
+}
+const F = { lance: async m => { const phrases = coupe(m.texte).slice(0, 4000); await S.set({ phrases, titre: m.titre, langue: langueDe(m.texte, m.langue) }); await parle(0); }, pause: async () => { chrome.tts.pause(); await S.set({ etat: 'pause' }); }, reprend: async () => { chrome.tts.resume(); await S.set({ etat: 'lecture' }); }, arrete: async () => { const c = await lit(); await S.set({ serie: c.serie + 1, etat: 'arret', i: 0 }); chrome.tts.stop(); }, saute: async m => parle((await lit()).i + m.n), regle: async () => { const c = await lit(); if (c.etat === 'lecture') await parle(c.i); } };
+chrome.runtime.onMessage.addListener((m, _, r) => { F[m.t](m).then(() => r(true), e => r(String(e))); return true; });

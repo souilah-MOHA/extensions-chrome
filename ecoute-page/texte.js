@@ -1,0 +1,4 @@
+/* Coupe un texte en phrases courtes, pour changer de vitesse ou revenir en arrière sans tout recommencer. */
+function coupe(t) { const o = []; for (const l of String(t).split(/\n+/)) for (let p of l.replace(/\s+/g, ' ').trim().match(/[^.!?؟;:]+[.!?؟;:]*/g) || []) { p = p.trim(); while (p.length > 220) { let i = p.lastIndexOf(' ', 220); if (i < 80) i = 220; o.push(p.slice(0, i)); p = p.slice(i).trim(); } if (p && /[\p{L}\p{N}]/u.test(p)) o.push(p); } return o; }
+const langueDe = (t, l) => { const a = (t.match(/[\u0600-\u06ff]/g) || []).length; if (a > t.length * 0.3) return 'ar'; const n = (t.toLowerCase().match(/\b(le|la|les|des|est|une|dans|pour|que|et)\b/g) || []).length, e = (t.toLowerCase().match(/\b(the|is|of|and|to|in|that|for|with|a)\b/g) || []).length; return n === e ? (l || 'fr').slice(0, 2) : n > e ? 'fr' : 'en'; };
+if (typeof module !== 'undefined') module.exports = { coupe, langueDe };
