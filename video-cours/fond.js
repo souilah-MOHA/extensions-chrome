@@ -1,0 +1,1 @@
+chrome.action.onClicked.addListener(async t => { try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['panneau.js'] }); } catch (e) { chrome.action.setBadgeText({ tabId: t.id, text: 'non' }); chrome.action.setTitle({ tabId: t.id, title: 'Chrome protège cette page. Ouvre une vidéo sur un site.' }); } });
