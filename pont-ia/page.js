@@ -1,0 +1,36 @@
+/* Lit et écrit dans la page d'une IA, seulement quand la personne le demande. */
+(() => {
+  if (window.pontIa) return; const h = location.hostname, vu = e => e && e.getClientRects().length;
+  const S = h.includes('chatgpt') ? { champ: '#prompt-textarea,textarea[name="prompt"]', bouton: 'button[data-testid="send-button"],#composer-submit-button,button[aria-label^="Envoyer un message"],button[aria-label^="Send"]', msg: '[data-message-author-role]', role: e => e.dataset.messageAuthorRole, corps: e => e.querySelector('.markdown') || e, stop: '[data-testid="stop-button"]' }
+    : h.includes('gemini') ? { champ: 'rich-textarea .ql-editor,.ql-editor[contenteditable="true"]', bouton: 'button.send-button,button[aria-label*="Send"],button[aria-label*="Envoyer"]', msg: 'user-query,model-response', role: e => (e.localName === 'user-query' ? 'user' : 'assistant'), corps: e => e.querySelector('.query-text,message-content .markdown,.markdown,message-content') || e, stop: '.send-button.stop' }
+    : h.includes('claude') ? { champ: 'div.ProseMirror[contenteditable="true"]', bouton: 'button[aria-label="Send message"],button[aria-label="Send Message"],button[aria-label^="Envoyer"]', msg: '[data-testid="user-message"],.font-claude-response,.font-claude-message', role: e => (e.dataset.testid === 'user-message' ? 'user' : 'assistant'), corps: e => e, stop: 'button[aria-label="Stop response"]' }
+    : { champ: 'textarea', bouton: '', msg: '.ds-markdown,[class*="message"] > [class*="user"]', role: e => (e.matches('.ds-markdown') ? 'assistant' : 'user'), corps: e => e, stop: '' };
+  const champ = () => [...document.querySelectorAll(S.champ)].reverse().find(vu) || [...document.querySelectorAll('textarea,[contenteditable="true"]')].reverse().find(vu), attend = ms => new Promise(r => setTimeout(r, ms));
+  const valeur = e => ('value' in e ? e.value : e.innerText), sansBlanc = s => String(s).replace(/\s+/g, '');
+  function tex(e) { const a = e.querySelector('annotation[encoding="application/x-tex"]'); return a ? a.textContent.trim() : ''; }
+  /* HTML de la réponse vers Markdown : garde titres, listes, tableaux, code et formules. */
+  function md(n, li = '') {
+    if (n.nodeType === 3) return n.data.replace(/\s+/g, ' '); if (n.nodeType !== 1) return ''; const e = n, t = e.localName, c = () => [...e.childNodes].map(x => md(x, li)).join('');
+    if (/^(button|svg|style|script|noscript|sup-tooltip)$/.test(t) || e.getAttribute('aria-hidden') === 'true' && !e.closest('.katex')) return '';
+    if (e.dataset.math) return e.matches('.math-block,[data-display="true"]') || e.closest('.math-block') === e ? `\n\n$$${e.dataset.math.trim()}$$\n\n` : `$${e.dataset.math.trim()}$`;
+    if (e.classList.contains('katex-display')) return `\n\n$$${tex(e)}$$\n\n`; if (e.classList.contains('katex')) return `$${tex(e)}$`; if (t === 'math') return tex(e) ? `$${tex(e)}$` : e.textContent;
+    if (t === 'br') return '\n'; if (t === 'hr') return '\n\n---\n\n'; if (/^h[1-6]$/.test(t)) return `\n\n${'#'.repeat(+t[1])} ${c().trim()}\n\n`; if (t === 'strong' || t === 'b') { const s = c().trim(); return s ? `**${s}**` : ''; } if (t === 'em' || t === 'i') { const s = c().trim(); return s ? `*${s}*` : ''; }
+    if (t === 'pre') { const k = e.querySelector('code') || e, g = ((k.className || '').match(/language-([\w+#-]+)/) || [])[1] || ''; return `\n\n\`\`\`${g}\n${k.textContent.replace(/\n$/, '')}\n\`\`\`\n\n`; } if (t === 'code') return `\`${e.textContent}\``;
+    if (t === 'a') { const s = c().trim(); return /^https?:/.test(e.href) && s ? `[${s}](${e.href})` : s; } if (t === 'blockquote') return '\n\n' + c().trim().split('\n').map(l => '> ' + l).join('\n') + '\n\n';
+    if (t === 'ul' || t === 'ol') { let i = +(e.getAttribute('start') || 1); return `\n${li ? '' : '\n'}` + [...e.children].filter(x => x.localName === 'li').map(x => { const p = t === 'ol' ? `${i++}. ` : '- '; return li + p + [...x.childNodes].map(y => md(y, li + '   ')).join('').trim().replace(/\n{3,}/g, '\n\n').replace(/\n(?!\s|\n)/g, '\n' + li + '   '); }).join('\n') + (li ? '' : '\n\n'); }
+    if (t === 'table') { const r = [...e.querySelectorAll('tr')].map(x => [...x.children].map(y => [...y.childNodes].map(z => md(z)).join('').trim().replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|'))); if (!r.length) return ''; return '\n\n' + [r[0], r[0].map(() => '---'), ...r.slice(1)].map(x => `| ${x.join(' | ')} |`).join('\n') + '\n\n'; }
+    return /^(p|div|section|article|message-content|response-element)$/.test(t) ? `\n\n${c()}\n\n` : c();
+  }
+  const propre = s => s.split(/(```[\s\S]*?```)/).map((x, i) => (i % 2 ? x : x.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n'))).join('').trim();
+  function messages() { const l = [...document.querySelectorAll(S.msg)].filter(e => !e.parentElement.closest(S.msg)); return l.map(e => ({ role: S.role(e) === 'user' ? 'user' : 'assistant', md: S.role(e) === 'user' ? S.corps(e).innerText.trim() : propre(md(S.corps(e))) })).filter(m => m.md); }
+  async function ecris(texte, valide) {
+    const e = champ(); if (!e) return { ok: false, msg: 'Champ introuvable. Connecte-toi, puis réessaie.' }; const but = sansBlanc(texte).slice(0, 60), ok = () => sansBlanc(valeur(e)).includes(but); e.focus();
+    if ('value' in e) { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, texte); e.dispatchEvent(new Event('input', { bubbles: true })); }
+    else { getSelection().selectAllChildren(e); const d = new DataTransfer(); d.setData('text/plain', texte); if (!e.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }))) await attend(150); if (!ok()) { getSelection().selectAllChildren(e); document.execCommand('insertText', false, texte); await attend(150); } }
+    if (!ok()) return { ok: false, msg: 'Le texte n’est pas entré. Copie-le à la main.' }; if (!valide) return { ok: true, msg: 'Écrit. Relis, puis envoie.' };
+    for (let i = 0; i < 12; i++) { await attend(250); const b = S.bouton && [...document.querySelectorAll(S.bouton)].find(x => vu(x) && !x.disabled && x.getAttribute('aria-disabled') !== 'true'); if (b) { b.click(); return { ok: true, msg: 'Envoyé.' }; } }
+    e.focus(); for (const t of ['keydown', 'keypress', 'keyup']) e.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); await attend(400); return ok() ? { ok: false, msg: 'Écrit, mais pas envoyé. Appuie sur Entrée là-bas.' } : { ok: true, msg: 'Envoyé.' };
+  }
+  function vrais(m) { const p = Object.entries(m); let n = 0; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode; if (!t.data.includes('[') || t.parentElement.closest('textarea,[contenteditable="true"],script,style')) continue; let s = t.data; for (const [k, v] of p) s = s.split(k).join(v); if (s !== t.data) { t.data = s; n++; } } return n; }
+  window.pontIa = c => (c.t === 'pret' ? !!champ() : c.t === 'ecris' ? ecris(c.texte, c.valide) : c.t === 'vrais' ? vrais(c.table) : { titre: document.title.replace(/ [-–|] (ChatGPT|Claude|DeepSeek|Gemini|Google Gemini)$/, ''), messages: messages(), occupe: !!(S.stop && document.querySelector(S.stop)) });
+})();
