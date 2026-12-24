@@ -1,43 +1,59 @@
 # Extensions Chrome utiles
 
-Quatre petites extensions gratuites pour étudier et naviguer plus facilement. Sans compte, sans publicité, sans clé. **[Voir et télécharger](https://souilah-moha.github.io/extensions-chrome/)**
+Onze petites extensions gratuites pour étudier et naviguer plus facilement. Sans compte, sans publicité, sans clé. **[Voir et télécharger](https://souilah-moha.github.io/extensions-chrome/)**
 
-*Four free Chrome extensions: voice control, video study panel, tab tidying and a focus timer. The interface is in French; voice commands work in French, English and Darija.*
+*Eleven free Chrome extensions for students: exercise hints, multi-AI prompts, distraction-free YouTube, voice control, tabs and more. The interface is in French; voice commands work in French, English and Darija.*
 
 | Extension | À quoi elle sert | Raccourci |
 |---|---|---|
-| **Parle et Clique** | Commander Chrome avec la voix : « ouvre YouTube », « montre les numéros », « 12 », « lis la page » | Alt+Maj+V |
-| **Vidéo Cours** | Vitesse, passage en boucle, captures et notes avec le temps de la vidéo | Alt+Maj+C |
-| **Onglets Rangés** | Trouver un onglet, fermer les doublons, grouper par site, garder pour plus tard | Alt+Maj+O |
-| **Focus Révision** | Minuteur, sites bloqués pendant la séance, temps par matière | |
+| **Coup de Pouce** | Un indice pour ton exercice, sans voir la solution. Avec lecteur PDF, traduction et cartes. | Alt+Maj+P |
+| **YouTube Études** | Garde les cours et cache l’accueil, les Shorts et les suggestions. |  |
+| **Vidéo Cours** | Vitesse, passage en boucle, captures et notes avec le temps. | Alt+Maj+C |
+| **Liste de Vidéos** | Numérote et classe une playlist YouTube ou un dossier Drive. |  |
+| **Focus Révision** | Un minuteur qui bloque les sites pendant ta séance. |  |
+| **Pont IA** | Une question pour quatre IA, puis compare, continue ailleurs ou exporte en PDF. | Alt+Maj+I |
+| **Parle et Clique** | Commande Chrome avec ta voix, en français, anglais et darija. | Alt+Maj+V |
+| **Onglets Rangés** | Un espace d’onglets par matière, à fermer et rouvrir en un clic. | Alt+Maj+O |
+| **Retrouve-moi** | Garde une page avec une image et un résumé, puis retrouve-la avec un mot. | Alt+Maj+R |
+| **Écoute la Page** | Écoute un article, même après avoir fermé l’onglet. | Alt+Maj+E |
+| **Mon Temps** | Vois ton temps de travail et de distraction, sans rien envoyer. |  |
 
 ## Installer
 
-1. Télécharge le fichier `.zip` de l'extension et décompresse-le.
+1. Télécharge le fichier `.zip` de l'extension, ou `toutes-les-extensions.zip`, et décompresse-le.
 2. Ouvre `chrome://extensions` et active le **Mode développeur**, en haut à droite.
 3. Clique sur **Charger l'extension non empaquetée** et choisis le dossier.
 
 Garde ce dossier : si tu l'effaces, l'extension disparaît. Fonctionne aussi dans Edge et Brave, sauf la voix qui dépend du navigateur.
 
-## Autorisations et vie privée
+## Vie privée
 
-- **Parle et Clique** peut agir sur tous les sites, sinon elle ne peut pas cliquer pour toi. Elle demande un « oui » avant un bouton comme Payer, Envoyer ou Supprimer, et n'écrit jamais dans un champ de mot de passe. Chrome envoie ta voix au service vocal de Google pour la comprendre.
-- **Vidéo Cours** agit seulement sur la page où tu cliques sur son icône.
-- **Onglets Rangés** lit le titre et l'adresse de tes onglets.
-- **Focus Révision** demande ton accord pour chaque site à bloquer.
+Aucune extension n'envoie de données à l'auteur. Les notes, pages, cartes et statistiques restent dans ton navigateur. Les IA et la voix utilisent des services en ligne : voir [la page de confidentialité](https://souilah-moha.github.io/extensions-chrome/confidentialite.html).
 
-Les notes, les listes et le journal restent dans ton navigateur. Aucune extension n'envoie de données à l'auteur.
+- **Parle et Clique** peut agir sur tous les sites, sinon elle ne peut pas cliquer pour toi. Elle demande un « oui » avant un bouton comme Payer ou Supprimer, mais peut en oublier : ne l'utilise pas pour une banque.
+- **Pont IA** agit seulement sur ChatGPT, Gemini, Claude et DeepSeek.
+- **Mon Temps** garde le nom des sites, jamais les adresses complètes.
+- Les autres agissent sur la page où tu cliques, ou demandent ton accord.
 
 ## Limites
 
 - Pas encore sur le Chrome Web Store : pas de mise à jour automatique.
-- Chrome interdit aux extensions d'agir sur ses propres pages et sur le Web Store.
-- La liste des boutons qui demandent un « oui » repose sur des mots : elle peut en oublier. Ne l'utilise pas pour une banque ou un achat.
-- Certains sites interdisent la capture d'image de leurs vidéos.
+- **Pont IA** et **YouTube Études** dépendent de la structure des sites. Si un site change, il faut les corriger.
+- **Pont IA** : les formules restent en LaTeX dans le fichier Word. Le masquage peut oublier une information.
+- **Coup de Pouce** : les indices demandent une clé Gemini gratuite, ou un copier-coller dans ton IA. L'IA peut se tromper.
+- **Liste de Vidéos** ne peut pas renommer les vidéos des autres sur YouTube. Pour Drive, elle prépare un programme Google Apps Script que tu lances toi-même.
+- **Écoute la Page** ne crée pas de fichier audio et ne lit pas les PDF.
+- **YouTube Études** reconnaît les cours avec des mots du titre : elle peut se tromper.
 
 ## Tests
 
-`node verifier.js` vérifie 34 phrases en français, anglais et darija. Les quatre extensions ont aussi été essayées dans Chromium avec des pages de test. La reconnaissance de la voix n'a pas pu être testée automatiquement.
+`node verifier.js` vérifie les phrases, le masquage, la numérotation et le tri des cours. Les extensions ont été essayées dans Chromium avec des pages de test. Pas encore testé : la vraie voix, un envoi réel aux IA et la vraie clé Gemini.
+
+## Bibliothèques
+
+- [PDF.js 4.10.38](https://github.com/mozilla/pdf.js), licence Apache 2.0 (Coup de Pouce)
+- [KaTeX 0.16.11](https://github.com/KaTeX/KaTeX), licence MIT (Coup de Pouce, Pont IA)
+- [Marked 15.0.7](https://github.com/markedjs/marked), licence MIT (Coup de Pouce, Pont IA)
 
 ## Inspiration et auteur
 
