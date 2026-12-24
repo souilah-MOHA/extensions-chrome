@@ -1,0 +1,4 @@
+html.ye-accueil ytd-browse[page-subtype="home"] #contents,html.ye-accueil ytd-browse[page-subtype="home"] #header{display:none!important}
+html.ye-cote ytd-watch-flexy #related,html.ye-cote .ytp-endscreen-content,html.ye-cote .ytp-ce-element,html.ye-cote .ytp-fullscreen-grid{display:none!important}
+html.ye-shorts ytd-reel-shelf-renderer,html.ye-shorts ytd-rich-shelf-renderer[is-shorts],html.ye-shorts grid-shelf-view-model:has(a[href^="/shorts"]),html.ye-shorts ytd-guide-entry-renderer:has(a[title="Shorts"],a[href^="/shorts"]),html.ye-shorts ytd-mini-guide-entry-renderer:has(a[title="Shorts"],a[href^="/shorts"]),html.ye-shorts ytd-video-renderer:has(a[href^="/shorts"]){display:none!important}
+html.ye-com ytd-comments{display:none!important}
