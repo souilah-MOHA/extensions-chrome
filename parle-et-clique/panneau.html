@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Parle et Clique</title><link rel="stylesheet" href="style.css"><style>
+#micro{display:block;width:100%;min-height:5.2rem;margin:1rem 0 .8rem;font-size:1.25rem}#micro.ecoute{background:#b3261e;border-color:#b3261e;color:#fff}
+#dit{border-left:4px solid var(--fort);padding:.4rem .7rem;background:var(--creux);min-height:3.6rem}#dit strong{display:block}table{border-collapse:collapse;width:100%;font-size:.95rem;margin-top:.4rem}td{border-top:1px solid var(--trait);padding:.35rem .3rem .35rem 0;vertical-align:top}td:first-child{font-weight:600;width:52%}select{margin-left:auto}
+</style></head><body>
+<h1>Parle et Clique</h1><p class="doux">Parle normalement : Chrome fait l’action.</p>
+<button id="micro" class="fort">Parler</button>
+<div id="dit" role="status"><strong id="phrase"></strong><span id="rep">Essaie : « ouvre YouTube ».</span></div>
+<form class="rang" id="ecrit"><input id="texte" aria-label="Commande écrite" placeholder="Ou écris ta commande" autocomplete="off"><button>OK</button></form>
+<label class="rang">Langue de ta voix <select id="langue"><option value="fr-FR">Français</option><option value="en-US">English</option><option value="ar-MA">Darija</option></select></label>
+<h2>Que dire ?</h2><table><tbody>
+<tr><td>Ouvre YouTube</td><td>Va sur un site</td></tr><tr><td>Cherche moteur pas à pas</td><td>Fait une recherche</td></tr><tr><td>Cherche Arduino sur YouTube</td><td>Cherche une vidéo</td></tr><tr><td>Montre les numéros</td><td>Numérote tout ce qui se clique</td></tr><tr><td>12</td><td>Clique sur le numéro 12</td></tr><tr><td>Clique sur Contact</td><td>Clique sur ce mot</td></tr><tr><td>Écris bonjour</td><td>Remplit le champ</td></tr><tr><td>Valide</td><td>Envoie le formulaire</td></tr><tr><td>Descends, monte, retour</td><td>Se déplace</td></tr><tr><td>Lis la page</td><td>Lit à voix haute</td></tr><tr><td>Stop</td><td>Arrête la lecture</td></tr><tr><td>Nouvel onglet, ferme l’onglet</td><td>Gère les onglets</td></tr><tr><td>Zoom, dézoom, pause</td><td>Page et vidéo</td></tr></tbody></table>
+<p class="doux" style="margin-top:1rem">En darija : <span lang="ar" dir="rtl">حل يوتيوب، قلب على…، هبط، طلع، رجع، قرا، سكت</span></p>
+<p class="doux" style="margin-top:.6rem">Pour comprendre ta voix, Chrome l’envoie au service vocal de Google. Les commandes écrites restent sur ton ordinateur.</p>
+<script src="commandes.js"></script><script src="panneau.js"></script></body></html>
